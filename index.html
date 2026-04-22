@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login com Google</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 24px;
+      color: #333;
+    }
+
+    button {
+      background: #4285f4;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #3367d6;
+    }
+
+    .user-info {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f4ff;
+      border-radius: 8px;
+      text-align: left;
+      display: none;
+    }
+
+    .user-info p {
+      margin: 8px 0;
+      color: #333;
+    }
+
+    .logout-btn {
+      margin-top: 15px;
+      background: #d9534f;
+    }
+
+    .logout-btn:hover {
+      background: #c9302c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Login com Google</h1>
+
+    <button id="loginBtn">Entrar com o Google</button>
+
+    <div class="user-info" id="userInfo">
+      <p><strong>Nome:</strong> <span id="userName"></span></p>
+      <p><strong>E-mail:</strong> <span id="userEmail"></span></p>
+      <button class="logout-btn" id="logoutBtn">Sair</button>
+    </div>
+  </div>
+
+  <!-- Firebase compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <script>
+    // Cole aqui o seu firebaseConfig
+    const firebaseConfig = {
+       apiKey: "AIzaSyAD2gZ5Y6BYzl5JHJq-ZXdrQ2FhTdJRBFw",
+  authDomain: "relatoriotutor-oauth.firebaseapp.com",
+  projectId: "relatoriotutor-oauth",
+  storageBucket: "relatoriotutor-oauth.firebasestorage.app",
+  messagingSenderId: "947393669151",
+  appId: "1:947393669151:web:e0ac36342aa4b8faa7cd2a",
+  measurementId: "G-RR34YBBZS5"
+    };
+
+    // Inicializa Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const userInfo = document.getElementById("userInfo");
+    const userName = document.getElementById("userName");
+    const userEmail = document.getElementById("userEmail");
+
+    // Login com popup
+    loginBtn.addEventListener("click", async () => {
+      try {
+        await auth.signInWithPopup(provider);
+      } catch (error) {
+        alert("Erro no login: " + error.message);
+        console.error(error);
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        await auth.signOut();
+      } catch (error) {
+        alert("Erro ao sair: " + error.message);
+        console.error(error);
+      }
+    });
+
+    // Observa estado do usuário
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        userName.textContent = user.displayName || "Não informado";
+        userEmail.textContent = user.email || "Não informado";
+        userInfo.style.display = "block";
+        loginBtn.style.display = "none";
+      } else {
+        userInfo.style.display = "none";
+        loginBtn.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
